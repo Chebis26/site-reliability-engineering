@@ -1,0 +1,45 @@
+{
+  "description": "Simulate AZ failure by stopping EC2 instances and inducing ECS task failure in one AZ",
+  "stopConditions": [
+    {
+      "source": "aws:cloudwatch:alarm",
+      "value": "arn:aws:cloudwatch:us-east-1:ACCOUNT_ID:alarm/prod-payment-api-SEV1"
+    }
+  ],
+  "targets": {
+    "ECS-Tasks-AZ-A": {
+      "resourceType": "aws:ecs:task",
+      "resourceArns": [],
+      "filters": [
+        {
+          "path": "availabilityZone",
+          "values": ["us-east-1a"]
+        }
+      ],
+      "selectionMode": "ALL"
+    }
+  },
+  "actions": {
+    "StopECSTasks": {
+      "actionId": "aws:ecs:stop-task",
+      "parameters": {
+        "stopTimeout": "PT2M"
+      },
+      "targets": {
+        "Tasks": "ECS-Tasks-AZ-A"
+      },
+      "startAfter": []
+    }
+  },
+  "roleArn": "arn:aws:iam::ACCOUNT_ID:role/FISExperimentRole",
+  "tags": {
+    "Purpose": "SRE Chaos Engineering",
+    "Environment": "staging"
+  },
+  "logConfiguration": {
+    "cloudWatchLogsConfiguration": {
+      "logGroupArn": "arn:aws:logs:us-east-1:ACCOUNT_ID:log-group:/fis/experiments:*"
+    },
+    "logSchemaVersion": 2
+  }
+}
